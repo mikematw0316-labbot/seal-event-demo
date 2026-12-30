@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>解封印挑戰</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ffd893;--muted:#c9b39e;--serif:"Songti TC","Songti SC","Noto Serif CJK TC",serif}
+body{margin:0;background:#090809;color:#fff1d6;font:14px system-ui,sans-serif}
+main{max-width:480px;margin:auto;background:radial-gradient(ellipse at top,#421715,transparent 62%),#100c0e;padding:0 16px;overflow:hidden;min-height:100vh}
+header{position:relative;isolation:isolate;height:clamp(160px,44vw,205px);padding:clamp(48px,13vw,67px) 0 0 6px}
+.scene{position:absolute;inset:0 -16px auto;width:calc(100% + 32px);z-index:-1}
+h1,h2,h3{font-family:var(--serif);margin:0}
+h1{font-size:clamp(32px,9.8vw,48px);letter-spacing:.045em;font-weight:900;background:linear-gradient(#fffde4 22%,#ffe2a1 56%,#da913e);background-clip:text;color:transparent;filter:drop-shadow(1px 3px 3px #250402)}
+header p{font-size:clamp(12px,3.4vw,16px);letter-spacing:.085em;color:#ffe4bd;margin:6px 0;text-shadow:0 2px 4px #000}
+.summary,article{position:relative;border:1px solid #654536;border-radius:12px;background:linear-gradient(114deg,#28191a,#1a1416 80%);box-shadow:0 4px 12px #0004}
+.summary{padding:17px 17px 16px;background:radial-gradient(ellipse at 5% 0,#59231b,transparent 75%),linear-gradient(130deg,#2c1616,#211316);border-color:#b07a46;box-shadow:inset 0 0 0 4px #180d0e88, inset 0 0 0 5px #f6b96122,0 6px 25px #0006}
+.row{display:flex;align-items:center;justify-content:space-between}
+.stats{display:grid;grid-template-columns:1fr 1fr;text-align:center;margin:1px -10px 14px}
+.stats>div+div{border-left:1px solid #91643e80}
+label,.status{display:flex;gap:5px;align-items:center;justify-content:center}
+label{font-size:13px;letter-spacing:.06em;color:#f2d6b2}
+.icon{width:17px;height:17px;color:var(--gold);fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round}
+.stats b{display:block;font: bold clamp(24px,7vw,32px) Georgia,serif;color:var(--gold);margin-top:4px}
+.track{height:6px;background:#0e090b;border-radius:8px;box-shadow:0 1px #ffffff15,inset 0 1px 2px #0009}
+.track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#cf3624,#fa8532,#ffde84);box-shadow:0 0 8px #ff68285e;transition:width .35s}
+.summary .track{height:8px;margin:8px 0 10px}
+.small,footer,.detail{font-size:13px;color:var(--muted)}
+em{font-style:normal;color:var(--gold);font-weight:600}
+#next{text-align:center;font-size:13px;color:#e3cbb8}
+#next em{margin:0 4px;font-size:15px}
+.controls{display:flex;gap:7px;margin:14px 0 22px}
+button{cursor:pointer;font:600 14px system-ui;border:1px solid #c26641;border-radius:8px;background:linear-gradient(#a62b1e,#761711);color:#ffe8bb;box-shadow:inset 0 1px #ffffff18,0 2px 5px #0004;min-height:42px;padding:0 8px;touch-action:manipulation}
+button:hover{filter:brightness(1.14)}
+button:active{transform:translateY(1px)}
+.controls button{flex:1;white-space:nowrap}
+#reset{flex:0 0 20%;color:#dec4a4;background:#2c1d1d;border-color:#765442;display:flex;align-items:center;justify-content:center;gap:3px}
+#reset svg{width:15px;color:inherit}
+h2{display:flex;align-items:center;gap:16px;justify-content:center;font-size:19px;letter-spacing:.14em;color:#f3ce94;margin-bottom:14px}
+h2:before,h2:after{content:"";width:26%;height:8px;background:linear-gradient(90deg,transparent,#ad7040) left center/94% 1px no-repeat,conic-gradient(from 45deg,#dcac69 25%,transparent 0 50%,#dcac69 0 75%,transparent 0) right center/10px 8px no-repeat}
+h2:after{transform:scaleX(-1)}
+article{display:flex;gap:10px;align-items:center;margin-bottom:12px;padding:10px 16px 10px 6px;min-height:112px;background:radial-gradient(circle at 12% 48%,#56231c66,transparent 40%),linear-gradient(115deg,#291b1b,#191416)}
+.seal{width:27%;flex:none;overflow:visible}
+.info{flex:1;min-width:0}
+h3{font-size:20px;letter-spacing:.06em}
+.status{color:#bea997;font-size:13px}
+.status svg{color:inherit;width:15px}
+.detail{margin:7px 0 9px}
+.detail b{color:#ead5b6;font-weight:500}
+.ready,.won{border-color:#e6a54d;box-shadow:inset 0 0 18px #ff75251c,0 0 12px #ff612729;background:radial-gradient(circle at 15% 45%,#88281a,transparent 43%),linear-gradient(120deg,#471b15,#291717)}
+.ready .seal{filter:drop-shadow(0 0 5px #ff721399)}
+.info button{background:linear-gradient(#ffe6a0,#e9a94d);border-color:#ffda88;color:#58180c;min-height:36px;padding:0 10px;box-shadow:0 0 11px #ff8e252d,inset 0 0 0 2px #a3491526}
+.claimed .seal{filter:grayscale(.7);opacity:.7}
+.result{margin:10px 0 2px;color:var(--gold);font-weight:600}
+.reels{display:flex;gap:5px;margin-top:10px}
+.reels>div{height:38px;flex:1;overflow:hidden;text-align:center;border:1px solid #b07842;background:linear-gradient(#301314,#100707,#441b11);border-radius:5px;font:bold 26px/36px Georgia;color:#ffdc83}
+.reels span{display:block;animation:roll .36s linear infinite}
+.drawing .seal{animation:burst .65s ease-out both}
+.drawing .paper{animation:release .55s ease-in both}
+@keyframes release{50%{opacity:1}100%{transform:translateY(-24px) scale(1.4);opacity:0}}
+.won .paper,.claimed .paper{display:none}
+@keyframes burst{40%{transform:scale(1.14);filter:brightness(3) drop-shadow(0 0 9px gold)}100%{transform:scale(.94)}}
+@keyframes roll{to{transform:translateY(-90%)}}
+footer{text-align:center;padding:12px 0 26px;color:#a78d7d;font-size:12px}
+@media(max-width:365px){button{font-size:12px;padding:0 5px}.controls{gap:4px}article{padding-right:10px;gap:6px}h3{font-size:17px}#reset svg{display:none}.summary{padding:15px 12px}.detail,.result{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3M12 14v3"/></symbol>
+<symbol id="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8.8 8.8h6.4v6.4H8.8z"/></symbol>
+<symbol id="bars" viewBox="0 0 24 24"><path d="M4 20v-6h3v6zM11 20V9h3v11zM18 20V4h3v16z"/></symbol>
+<linearGradient id="paper" x2="1" y2="1"><stop stop-color="#ff6237"/><stop offset=".46" stop-color="#b52117"/><stop offset="1" stop-color="#690e10"/></linearGradient>
+<g id="ring" fill="none" stroke="#d99346" stroke-width=".7">
+<circle r="44" opacity=".55"/><circle r="41" stroke-dasharray="1 3"/><circle r="37"/><circle r="28" opacity=".6"/>
+<path d="M0-37 37 0 0 37-37 0Z M-26-26H26V26H-26Z" opacity=".5"/>
+<path id="trigram" d="M-6-34H6M-6-31H-1M1-31H6" stroke-width="1.5"/>
+<use href="#trigram" transform="rotate(45)"/><use href="#trigram" transform="rotate(90)"/><use href="#trigram" transform="rotate(135)"/><use href="#trigram" transform="rotate(180)"/><use href="#trigram" transform="rotate(225)"/><use href="#trigram" transform="rotate(270)"/><use href="#trigram" transform="rotate(315)"/>
+</g>
+</defs></svg>
+<main>
+<header>
+<svg class="scene" viewBox="0 0 390 200" aria-hidden="true">
+<defs>
+<radialGradient id="sky" cx=".78" cy=".46" r=".78"><stop stop-color="#cb4b24"/><stop offset=".43" stop-color="#652019"/><stop offset="1" stop-color="#180e12"/></radialGradient>
+<linearGradient id="moon" x2="0" y2="1"><stop stop-color="#ffcf79"/><stop offset=".6" stop-color="#fb6336"/><stop offset="1" stop-color="#bc241c"/></linearGradient>
+<linearGradient id="mist" x2="0" y2="1"><stop stop-color="#180d10" stop-opacity="0"/><stop offset="1" stop-color="#210f11"/></linearGradient>
+<filter id="grain"><feTurbulence baseFrequency=".55" numOctaves="3" stitchTiles="stitch"/></filter>
+<g id="roof" fill="#190c10">
+<path d="M-45-8Q-38 2-4-15L0-19 4-15Q38 2 45-8Q43-1 34 1L21 5V17H-21V5L-34 1Q-43-1-45-8"/>
+<path d="M-42-5Q-32 1 0-14Q32 1 42-5M-36 0Q0 7 36 0" stroke="#f19547" stroke-width=".65" fill="none"/>
+<path d="M-17 6h34v8h-34" fill="#ee6928"/><path d="M-14 6v8m5-8v8m5-8v8m8-8v8m5-8v8m5-8v8" stroke="#210e10" stroke-width="3"/>
+<path d="M-38 0v8m76-8v8" stroke="#190c10"/><circle cx="-38" cy="9" r="1.4"/><circle cx="38" cy="9" r="1.4"/>
+</g>
+<path id="cloud" d="M0 0h66c16 0 12-10 5-9s-5 6 0 5H41c-3-10 14-13 17-6 5-19 27-18 31-4 15-6 22 10 10 10H84c-7 0-6-6-1-5M78 1h58M54 6h49" fill="none" stroke="#ecab5d" stroke-width=".9"/>
+</defs>
+<rect width="390" height="200" fill="url(#sky)"/>
+<circle cx="309" cy="83" r="59" fill="url(#moon)"/>
+<g opacity=".6"><use href="#cloud" transform="translate(180 53) scale(.82)"/><use href="#cloud" transform="translate(432 71) scale(-.82 .82)"/><use href="#cloud" transform="translate(-43 37) scale(.88)"/></g>
+<path fill="#72201a" d="M0 146L42 123 74 141 147 134 184 109 197 113 226 88 237 100 246 98 266 121 327 115 358 94 369 99 390 78V200H0Z"/>
+<path fill="#400f13" d="M0 126L54 147 74 139 110 153 198 133 234 119 245 122 279 99 315 130 352 113 390 95V200H0Z"/>
+<g transform="translate(309 0)"><path d="M0 31L-3 61H3Z" fill="#1a0b0b"/><path d="M-2 45h4m-5 4h6m-7 4h8" stroke="#1a0b0b"/>
+<use href="#roof" transform="translate(0 69) scale(.6)"/><use href="#roof" transform="translate(0 86) scale(.75)"/><use href="#roof" transform="translate(0 106) scale(.9)"/><use href="#roof" transform="translate(0 129) scale(1.12)"/></g>
+<path fill="#180c10" d="M0 146L40 140 100 163 157 148 204 155 236 140 253 141 276 132 328 136 370 122 390 106V200H0Z"/>
+<rect width="390" height="200" filter="url(#grain)" opacity=".13" style="mix-blend-mode:overlay"/>
+<rect y="135" width="390" height="65" fill="url(#mist)"/>
+<g id="sparks" fill="#ffc66b"/>
+</svg>
+<h1>解封印挑戰</h1><p>累計打碼達標即可解開封印</p>
+</header>
+<section class="summary">
+<div class="stats">
+<div><label><svg class="icon"><use href="#bars"/></svg>目前累計打碼</label><b id="amount"></b></div>
+<div><label><svg class="icon"><use href="#coin"/></svg>已領獎金合計</label><b id="total"></b></div>
+</div>
+<div class="row small">總進度 <em id="percent"></em></div>
+<div class="track"><i id="overall"></i></div>
+<div id="next" aria-live="polite"></div>
+</section>
+<div class="controls"><button id="ten">+10,000 打碼</button><button id="hundred">+100,000 打碼</button><button id="reset"><svg class="icon" viewBox="0 0 24 24"><path d="M4 9a8.5 8.5 0 1 1 0 7M4 3v6h6"/></svg>重置</button></div>
+<h2>五道封印</h2>
+<section id="cards"></section>
+<footer>Demo 活動概念，數值僅供展示</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const format=n=>n.toLocaleString('en-US')
+const marks=[1000,10000,80000,400000,1200000]
+const names=['第一封印','第二封印','第三封印','第四封印','第五封印']
+const symbols=[
+'M-9-13H8L-5 1H7L-6 17M0-20V20M-8-6H9M-9 9H9',
+'M-8-14L0-7 8-14M0-19V17M-9-4H9L-7 6H8L-4 18M-8 13L8 9',
+'M0-19L-9-7H8L0-19V20M-9 1L0 8 9 1M-9 10L0 17 9 10',
+'M-9-14H8L-8-2H9L-8 10H8L0 19V-19M-9-9H9M-9 4H9',
+'M-8-16L8-8-8 1 8 10 0 19V-20M8-16L-8-8 8 1-8 10 0 19M-10-3H10']
+function seal(i){
+ return `<svg class="seal" viewBox="-50 -50 100 100" aria-hidden="true">
+ <use href="#ring"/>
+ <path d="M0-20L15 0 0 20-15 0ZM0-11L6 0 0 11-6 0Z" stroke="#ffd880" fill="#a52a12"/>
+ <g class="paper" transform="rotate(9)" stroke="#fbc266">
+ <path d="M-15-39H15V40L0 36-15 40Z" fill="url(#paper)"/>
+ <path d="M-12-36H12V36L0 32-12 36Z M-10-23H10M-10 23H10" fill="none" stroke-width=".8"/>
+ <path d="M-9-27L-6-32-3-27 0-32 3-27 6-32 9-27M-6 27H6M-3 30H3" fill="none" stroke-width="1.5"/>
+ <path d="${symbols[i]}" fill="none" stroke-width="2.1" stroke-linejoin="round"/>
+ </g></svg>`
+}
+for(let i=1;i<=68;i++){
+ $('sparks').insertAdjacentHTML('beforeend',`<circle cx="${(i*173)%390}" cy="${(i*i*13)%169}" r="${.35+i%5*.18}" opacity="${.3+i%6*.11}"/>`)
+}
+const key='seal-challenge-v1'
+const fresh=()=>({amount:0,prizes:marks.map(()=>null)})
+let state=JSON.parse(localStorage.getItem(key))||fresh()
+const save=()=>localStorage.setItem(key,JSON.stringify(state))
+const running=new Set()
+const cards=marks.map(()=>{
+ const card=document.createElement('article')
+ $('cards').append(card)
+ return card
+})
+function progress(goal){return Math.min(1,state.amount/goal)*100}
+function update(){
+ $('amount').textContent=format(state.amount)
+ $('total').textContent=format(state.prizes.reduce((sum,p)=>sum+(p?.claimed?p.value:0),0))
+ const percent=progress(marks[4])
+ $('percent').textContent=Math.floor(percent*100)/100+'%'
+ $('overall').style.width=percent+'%'
+ const next=marks.find(m=>m>state.amount)
+ $('next').innerHTML=next?`距離下一道封印還差 <em>${format(next-state.amount)}</em> 打碼`:'五道封印皆已達標'
+ cards.forEach((card,i)=>{if(!running.has(i)) render(i)})
+}
+function render(i){
+ const p=state.prizes[i], card=cards[i], ready=state.amount>=marks[i]
+ const stage=running.has(i)?'drawing':p?.claimed?'claimed':p?'won':ready?'ready':'locked'
+ const actions={
+ locked:'<span class="status"><svg class="icon"><use href="#lock"/></svg>未達標</span>',
+ ready:'<button>解開封印</button>', drawing:'<em>開獎中…</em>',
+ won:'<button>領取</button>',claimed:'<em>✓ 已領取</em>'
+ }
+ card.className=stage
+ card.innerHTML=`${seal(i)}<div class="info">
+ <div class="row"><h3>${names[i]}</h3>${actions[stage]}</div>
+ <div class="detail row">打碼門檻 <b>${format(marks[i])}</b></div>
+ <div class="track"><i style="width:${progress(marks[i])}%"></i></div>
+ ${running.has(i)?'<div class="reels" aria-hidden="true"></div>':p?`<div class="result" role="status">${p.claimed?'已領取金額':'獲得獎金'} ${format(p.value)}</div>`:''}
+ </div>`
+ const button=card.querySelector('button')
+ if(button)button.onclick=()=>p?claim(i):openSeal(i)
+}
+function claim(i){
+ const p=state.prizes[i]
+ if(!p||p.claimed||running.has(i))return
+ p.claimed=true
+ save()
+ update()
+}
+const digit=()=>Math.floor(Math.random()*9)+1
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+async function openSeal(i){
+ if(state.amount<marks[i]||state.prizes[i])return
+ const digits=Array.from({length:5},digit)
+ const [d1,d2,d3,d4,d5]=digits
+ const prize={value:d1*10000+d2*1000+d3*100+d4*10+d5,claimed:false}
+ state.prizes[i]=prize
+ save()
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){render(i);return}
+ running.add(i)
+ render(i)
+ await wait(550)
+ if(state.prizes[i]!==prize)return
+ const reels=cards[i].querySelector('.reels')
+ const cells=digits.map((_,j)=>{
+ const cell=document.createElement('div')
+ const strip=document.createElement('span')
+ for(let k=0;k<10;k++){
+ const face=document.createElement('div')
+ face.textContent=(k+j)%9+1
+ strip.append(face)
+ }
+ cell.append(strip)
+ reels.append(cell)
+ return cell
+ })
+ for(let j=0;j<5;j++){
+ await wait(j?310:650)
+ if(state.prizes[i]!==prize)return
+ cells[j].textContent=digits[j]
+ }
+ await wait(550)
+ if(state.prizes[i]!==prize)return
+ running.delete(i)
+ render(i)
+}
+function add(n){state.amount+=n;save();update()}
+$('ten').onclick=()=>add(10000)
+$('hundred').onclick=()=>add(100000)
+$('reset').onclick=()=>{running.clear();state=fresh();localStorage.removeItem(key);update()}
+update()
+</script>
+</html>
